@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Used Phone Price Predictor</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent-bg: #eff6ff;
+      --accent-border: #bfdbfe;
+      --success: #065f46;
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 760px;
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(120deg, #1e3a8a, #2563eb);
+      color: #ffffff;
+      padding: 28px 32px;
+    }
+
+    .header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .header p {
+      margin-top: 6px;
+      font-size: 0.92rem;
+      color: #dbeafe;
+    }
+
+    .result-banner {
+      margin: 24px 32px 0;
+      padding: 18px 22px;
+      border-radius: 14px;
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .result-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--success);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .result-price {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: #064e3b;
+    }
+
+    form {
+      padding: 28px 32px 32px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px 20px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #f9fafb;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .toggle-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .toggle-option {
+      position: relative;
+    }
+
+    .toggle-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .toggle-option span {
+      display: block;
+      text-align: center;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f9fafb;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .toggle-option input:checked + span {
+      background: var(--accent-bg);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-wrap {
+      margin-top: 24px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    @media (max-width: 640px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .result-banner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      form, .header {
+        padding: 22px;
+      }
+      .result-banner {
+        margin: 20px 22px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Used Phone Price Predictor</h1>
+      <p>Enter your phone's specs and condition to estimate its resale value in INR.</p>
+    </div>
+
+    {% if fare is not none %}
+    <div class="result-banner">
+      <span class="result-label">Estimated Resale Price</span>
+      <span class="result-price">₹{{ "{:,.0f}".format(fare) }}</span>
+    </div>
+    {% endif %}
+
+    <form method="POST" action="/">
+      <div class="grid">
+        <div class="field">
+          <label for="brand">Brand</label>
+          <select id="brand" name="brand" required>
+            {% for b in ["Apple", "Samsung", "Nothing", "Vivo", "OPPO", "Realme", "Redmi"] %}
+              <option value="{{ b }}" {% if request.form.get('brand') == b %}selected{% endif %}>{{ b }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="performance">Performance Tier</label>
+          <select id="performance" name="performance" required>
+            {% for p in ["Budget", "Midrange", "Upper-Midrange", "Flagship"] %}
+              <option value="{{ p }}" {% if request.form.get('performance') == p %}selected{% endif %}>{{ p }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="buy_price">Original Buy Price (₹)</label>
+          <input id="buy_price" name="buy_price" type="number" min="3000" max="250000" step="100"
+                 placeholder="e.g. 59999" value="{{ request.form.get('buy_price', '') }}" required />
+        </div>
+
+        <div class="field">
+          <label for="age_months">Age (Months)</label>
+          <input id="age_months" name="age_months" type="number" min="0" max="120"
+                 placeholder="e.g. 12" value="{{ request.form.get('age_months', '') }}" required />
+        </div>
+
+        <div class="field">
+          <label for="ram_gb">RAM (GB)</label>
+          <select id="ram_gb" name="ram_gb" required>
+            {% for r in [4, 6, 8, 12, 16] %}
+              <option value="{{ r }}" {% if request.form.get('ram_gb') == r|string %}selected{% endif %}>{{ r }} GB</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="storage_gb">Storage (GB)</label>
+          <select id="storage_gb" name="storage_gb" required>
+            {% for s in [64, 128, 256, 512] %}
+              <option value="{{ s }}" {% if request.form.get('storage_gb') == s|string %}selected{% endif %}>{{ s }} GB</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="condition">Condition</label>
+          <select id="condition" name="condition" required>
+            {% for c in ["New", "Likely New", "Good", "Fair"] %}
+              <option value="{{ c }}" {% if request.form.get('condition') == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="display">Display Type</label>
+          <select id="display" name="display" required>
+            {% for d in ["IPS LCD", "AMOLED", "Super AMOLED", "OLED", "LTPO AMOLED"] %}
+              <option value="{{ d }}" {% if request.form.get('display') == d %}selected{% endif %}>{{ d }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Original Box Available?</label>
+          <div class="toggle-group">
+            <label class="toggle-option">
+              <input type="radio" name="has_box" value="1" {% if request.form.get('has_box', '1') == '1' %}checked{% endif %} />
+              <span>Yes</span>
+            </label>
+            <label class="toggle-option">
+              <input type="radio" name="has_box" value="0" {% if request.form.get('has_box') == '0' %}checked{% endif %} />
+              <span>No</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Original Bill Available?</label>
+          <div class="toggle-group">
+            <label class="toggle-option">
+              <input type="radio" name="has_bill" value="1" {% if request.form.get('has_bill', '1') == '1' %}checked{% endif %} />
+              <span>Yes</span>
+            </label>
+            <label class="toggle-option">
+              <input type="radio" name="has_bill" value="0" {% if request.form.get('has_bill') == '0' %}checked{% endif %} />
+              <span>No</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-wrap">
+        <button type="submit">Predict Resale Price</button>
+      </div>
+    </form>
+  </div>
+</body>
+</html>
